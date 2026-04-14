@@ -1,24 +1,30 @@
 #include "crow.h"
-#include <chrono>
+#include <ctime>
 #include <atomic>
 
 int main() {
     crow::SimpleApp app;
-    std::atomic<uint64_t> count{0};
+    
+    std::atomic<int> request_count{0};
 
-    CROW_ROUTE(app, "/time")([&count](){
-        count++;
-        auto now = std::chrono::system_clock::now();
-        auto unix_time = std::chrono::duration_cast<std::chrono::seconds>(now.time_since_epoch()).count>
-        crow::json::wvalue response;
-        response["time"] = unix_time;
-        return response;
+ 
+    CROW_ROUTE(app, "/time")([&request_count]() {
+ 
+        request_count++;
+        
+        std::time_t now = std::time(nullptr);
+        
+ 
+        crow::json::wvalue x;
+        x["time"] = static_cast<long long>(now);
+        return x;
     });
 
-    CROW_ROUTE(app, "/metrics")([&count](){
-        crow::json::wvalue response;
-        response["count"] = count.load();
-        return response;
+ 
+    CROW_ROUTE(app, "/metrics")([&request_count]() {
+        crow::json::wvalue x;
+        x["count"] = request_count.load();
+        return x;
     });
 
     app.port(3030).multithreaded().run();
