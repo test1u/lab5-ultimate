@@ -14,6 +14,14 @@ def test_time():
             time.sleep(2)
     return False
 
+def test_metrics():
+    requests.get("http://localhost:3030/time")
+    r = requests.get("http://localhost:3030/metrics")
+    assert r.json()["count"] >= 1
+    print("Test /metrics: PASSED")
+
 if __name__ == "__main__":
     if not test_time():
         exit(1)
+    if not test_metrics():
+	exit(1)
