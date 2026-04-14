@@ -1,0 +1,17 @@
+name: Lab5_CI
+on: [push, pull_request]
+jobs:
+  build-and-test:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v3
+      - name: Build & Run
+        run: |
+          docker build -t lab5-app .
+          docker rm -f test-c || true
+          docker run -d -p 3030:3030 --name test-c lab5-app
+      - name: Test
+        run: python3 test_app.py
+      - name: Cleanup
+        if: always()
+        run: docker rm -f test-c
